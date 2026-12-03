@@ -1,6 +1,6 @@
 <?php
 // =============================================================
-// INVENTARIO TALLER -- Lista de almacenes
+// INVENTARIO2 -- Lista de almacenes
 // GET /api/almacenes.php  → [{id, codigo, nombre}]
 // Público: la pantalla de login la necesita antes de tener sesión.
 // =============================================================

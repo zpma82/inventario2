@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================
-# Actualizar Inventario Taller — instalación existente en CasaOS
+# Actualizar Inventario2 — instalación existente en CasaOS
 # Uso: sudo bash update-casaos.sh
 # =============================================================
 set -e

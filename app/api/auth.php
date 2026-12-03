@@ -32,7 +32,7 @@ if ($method === 'GET') {
         'empleado_id' => $sesion['empleado_id'] ?? null,
         'almacen_id'  => (int)$sesion['almacen_id'],
         'almacen'     => $sesion['almacen_codigo'],
-        'puede_ver_otros_almacenes' => $sesion['rol'] !== 'admin',
+        'puede_ver_otros_almacenes' => true,
     ]);
 }
 
@@ -92,7 +92,7 @@ if ($accion === 'login') {
         'empleado_id' => $u['empleado_id'] ?? null,
         'almacen_id'  => (int)$alm['id'],
         'almacen'     => $alm['codigo'],
-        'puede_ver_otros_almacenes' => $u['rol'] !== 'admin',
+        'puede_ver_otros_almacenes' => true,
         'expira'      => $expira,
     ]);
 }

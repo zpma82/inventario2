@@ -2,7 +2,7 @@
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- =============================================================
--- INVENTARIO TALLER — Schema completo
+-- INVENTARIO2 — Schema completo
 -- Ejecutar con: mysql -u root -p < sql/01_schema.sql
 -- =============================================================
 

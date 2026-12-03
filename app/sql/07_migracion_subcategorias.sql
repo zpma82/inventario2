@@ -2,7 +2,7 @@
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- =============================================================
--- INVENTARIO TALLER — Migración: tabla subcategorias
+-- INVENTARIO2 — Migración: tabla subcategorias
 -- Ejecutar UNA SOLA VEZ en bases de datos ya existentes:
 --   mysql -u root -p inventario2 < sql/07_migracion_subcategorias.sql
 -- =============================================================

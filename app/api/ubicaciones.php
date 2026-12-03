@@ -36,7 +36,7 @@ if ($method === 'GET') {
 
 } elseif ($method === 'POST') {
     $d   = leerBody();
-    $alm = almacenEscritura($ses);   // solo se crean ubicaciones en el almacén de la sesión
+    $alm = almacenEscritura($ses, $pdo);   // solo se crean ubicaciones en el almacén de la sesión
     if (empty($d['calle']) || empty($d['lado']) || empty($d['hueco']) || empty($d['altura'])) {
         responder(['error' => 'Los 4 campos son obligatorios'], 400);
     }

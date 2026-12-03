@@ -17,9 +17,9 @@ $ses    = almacenSesion($pdo);
 // Lectura: almacén consultado. Escritura: siempre el almacén de la sesión.
 match ($method) {
     'GET'    => $id ? getUno($pdo, $id, almacenLectura($pdo, $ses)) : getTodos($pdo, almacenLectura($pdo, $ses)),
-    'POST'   => crear($pdo, almacenEscritura($ses)),
-    'PUT'    => actualizar($pdo, $id, almacenEscritura($ses)),
-    'DELETE' => eliminar($pdo, $id, almacenEscritura($ses)),
+    'POST'   => crear($pdo, almacenEscritura($ses, $pdo)),
+    'PUT'    => actualizar($pdo, $id, almacenEscritura($ses, $pdo)),
+    'DELETE' => eliminar($pdo, $id, almacenEscritura($ses, $pdo)),
     default  => responder(['error' => 'Método no permitido'], 405),
 };
 

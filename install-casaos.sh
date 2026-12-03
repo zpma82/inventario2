@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================
-# Inventario Taller — Script de preparación para CasaOS
+# Inventario2 — Script de preparación para CasaOS
 # Ejecutar UNA VEZ antes de importar el docker-compose.yml
 # Uso:  bash install-casaos.sh
 # =============================================================

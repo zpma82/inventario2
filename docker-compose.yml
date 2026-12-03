@@ -64,8 +64,8 @@ x-casaos:
   category: Utilities
   icon: https://raw.githubusercontent.com/zpma82/inventario2/main/app/icon.png
   title:
-    en_us: Inventario Taller v2
-    es_es: Inventario Taller v2
+    en_us: Inventario2
+    es_es: Inventario2
   tagline:
     en_us: Workshop inventory management
     es_es: Gestión de inventario para taller

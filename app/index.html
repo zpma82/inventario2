@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Inventario Taller v2</title>
+  <title>Inventario2</title>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -304,7 +304,7 @@
     <div class="login-card">
       <div class="login-logo">
         <div class="login-logo-icon">💻</div>
-        <div><h1>Inventario Taller</h1><p>Gestión de equipos</p></div>
+        <div><h1>Inventario2</h1><p>Gestión de equipos</p></div>
       </div>
       <div id="login-error" class="login-error"></div>
       <div class="login-field">
@@ -331,7 +331,7 @@
   <header>
     <div class="brand">
       <div class="brand-icon">💻</div>
-      <div><h1>Inventario Taller</h1><p>Gestión de equipos del taller</p></div>
+      <div><h1>Inventario2</h1><p>Gestión de equipos del taller</p></div>
     </div>
     <div class="almacen-switch" id="almacen-switch">
       <label for="sel-almacen">🏭 Almacén</label>
@@ -581,6 +581,12 @@
 
       <!-- PESTAÑA 2: ubicación -->
       <div class="tab-panel" id="tab-ubicacion">
+        <div class="form-group" style="margin-bottom:.85rem"><label>Almacén de destino</label>
+          <select id="move-almacen-destino" onchange="cambiarAlmacenDestino()"></select>
+          <p id="move-almacen-hint" style="display:none;margin-top:.35rem;font-size:.75rem;color:#92400e"></p></div>
+        <div class="form-group" id="wrap-move-cant-traslado" style="display:none;margin-bottom:.85rem">
+          <label>Unidades a trasladar <span id="move-cant-traslado-max" style="font-weight:400;color:var(--txt-3)"></span></label>
+          <input type="number" id="move-cant-traslado" min="1" value="1" /></div>
         <div class="form-group" style="margin-bottom:.85rem"><label>Nueva ubicación</label>
           <select id="move-ubicacion-id" style="font-family:var(--mono)">
             <option value="">— Sin ubicación —</option>
@@ -922,7 +928,7 @@
     let almacenes    = [];   // [{id, codigo, nombre}]
     let almacenVista = null; // id del almacén que se está mirando (por defecto, el de la sesión)
 
-    const esSoloLectura  = () => !!sesion && almacenVista !== null && Number(almacenVista) !== Number(sesion.almacen_id);
+    const esSoloLectura  = () => !!sesion && sesion.rol !== 'admin' && almacenVista !== null && Number(almacenVista) !== Number(sesion.almacen_id);
     const codigoAlmacen  = id => (almacenes.find(a => Number(a.id) === Number(id)) || {}).codigo || '';
 
     function getToken() { return localStorage.getItem('inv_token'); }
@@ -1039,14 +1045,14 @@
       if (!sel || !sesion) return;
       sel.innerHTML = almacenes.map(a => `<option value="${a.id}">${a.codigo}</option>`).join('');
       sel.value = String(almacenVista ?? sesion.almacen_id);
-      sel.disabled = sesion.rol === 'admin';
-      sel.title = sel.disabled
-        ? 'El administrador trabaja siempre en el almacén en el que ha iniciado sesión'
+      sel.disabled = false;
+      sel.title = sesion.rol === 'admin'
+        ? 'Almacén en el que estás trabajando. Como administrador puedes trabajar en cualquiera.'
         : 'Almacén en el que estás trabajando. Puedes consultar el otro almacén (solo lectura).';
     }
 
     async function cambiarAlmacenVista(id) {
-      if (!sesion || sesion.rol === 'admin') { poblarSelectorAlmacen(); return; }
+      if (!sesion) return;
       almacenVista = Number(id);
       ['fu-calle','fu-lado','fu-hueco','fu-altura'].forEach(i => { const el = document.getElementById(i); if (el) el.value = ''; });
       aplicarPermisosUI();
@@ -1834,6 +1840,7 @@
       const e = inventario.find(x => x.id==id && (x.fila_estado||x.estado)==moveEstado)
              || inventario.find(x => x.id==id);
       const stockFila  = e?.fila_cantidad ?? e?.cantidad ?? 0;
+      moveStockFila    = Number(stockFila) || 0;
       const ubicLabel  = e?.ubicacion_label || '—';
       const ubicId     = e?.ubicacion_id    || '';
 
@@ -1844,6 +1851,9 @@
         `Estado: <b>${moveEstado}</b> &nbsp;·&nbsp; `+
         `Ubicación: <b>${ubicLabel}</b>`;
 
+      // Almacén de destino = el actual (y su lista de ubicaciones)
+      poblarAlmacenDestino();
+
       // Preseleccionar operario con el empleado vinculado a la sesión
       preseleccionarOperario();
 
@@ -1852,6 +1862,58 @@
       if(sepUbicEl && ubicId) sepUbicEl.value = ubicId;
 
       document.getElementById('overlay-move').classList.add('active');
+    }
+    // ── Cambiar de almacén desde "Cambiar ubicación" ──
+    let _reqDestino = 0;
+    let moveStockFila = 0;   // unidades de la línea abierta en el modal
+    const almacenActualId = () => Number(almacenVista ?? sesion?.almacen_id);
+    function poblarAlmacenDestino() {
+      const sel = document.getElementById('move-almacen-destino');
+      if (!sel) return;
+      const actual = almacenActualId();
+      sel.innerHTML = almacenes.map(a =>
+        `<option value="${a.id}">${a.codigo} — ${a.nombre}${Number(a.id)===actual?' (actual)':''}</option>`).join('');
+      sel.value = String(actual);
+      document.getElementById('move-cant-traslado').value = moveStockFila;
+      _reqDestino++;
+      rellenarUbicacionesDestino(ubicaciones);
+      actualizarAvisoDestino();
+    }
+    function rellenarUbicacionesDestino(lista) {
+      const el = document.getElementById('move-ubicacion-id');
+      if (el) el.innerHTML = `<option value="">— Sin ubicación —</option>` +
+        lista.map(u => `<option value="${u.id}">${u.etiqueta}</option>`).join('');
+    }
+    function actualizarAvisoDestino() {
+      const dest = Number(document.getElementById('move-almacen-destino').value);
+      const hint = document.getElementById('move-almacen-hint');
+      const otro = dest !== almacenActualId();
+      hint.style.display = otro ? '' : 'none';
+      hint.textContent = otro
+        ? `Se trasladarán al almacén ${codigoAlmacen(dest)} las unidades que indiques abajo.` : '';
+      const wrap = document.getElementById('wrap-move-cant-traslado');
+      const inp  = document.getElementById('move-cant-traslado');
+      wrap.style.display = otro ? '' : 'none';
+      document.getElementById('move-cant-traslado-max').textContent = `(máx. ${moveStockFila})`;
+      inp.max = moveStockFila;
+      if (!inp.value || Number(inp.value) > moveStockFila) inp.value = moveStockFila;
+    }
+    async function cambiarAlmacenDestino() {
+      const dest = Number(document.getElementById('move-almacen-destino').value);
+      const mi = ++_reqDestino;
+      actualizarAvisoDestino();
+      if (dest === almacenActualId()) { rellenarUbicacionesDestino(ubicaciones); return; }
+      const el = document.getElementById('move-ubicacion-id');
+      el.innerHTML = '<option value="">Cargando…</option>';
+      try {
+        const r = await fetch(`${BASE_URL}/ubicaciones.php`, { headers: { ...authHeaders(), 'X-Almacen': String(dest) } });
+        if (!r.ok) { const e = await r.json().catch(()=>({})); throw new Error(e.error || `HTTP ${r.status}`); }
+        const lista = await r.json();
+        if (mi === _reqDestino) rellenarUbicacionesDestino(lista);
+      } catch (e) {
+        if (mi === _reqDestino) rellenarUbicacionesDestino([]);
+        mostrarError(`No se pudieron cargar las ubicaciones del almacén ${codigoAlmacen(dest)}: ${e.message}`);
+      }
     }
     function cambiarTab(tab) {
       tabActiva=tab;
@@ -1894,12 +1956,22 @@
     async function aplicarCambioUbicacion() {
       const nUbic=document.getElementById('move-ubicacion-id').value;
       if(!nUbic){alert('Selecciona una ubicación de destino.');return;}
+      const almDest = Number(document.getElementById('move-almacen-destino').value) || almacenActualId();
+      const esTraslado = almDest !== almacenActualId();
+      let cantTr = null;
+      if (esTraslado) {
+        cantTr = parseInt(document.getElementById('move-cant-traslado').value);
+        if (!cantTr || cantTr < 1 || cantTr > moveStockFila) { alert(`Indica cuántas unidades trasladar (entre 1 y ${moveStockFila}).`); return; }
+        if (!confirm(`Vas a trasladar ${cantTr} ud(s) del almacén ${codigoAlmacen(almacenActualId())} al ${codigoAlmacen(almDest)}. ¿Continuar?`)) return;
+      }
       try {
         await apiPost('movimientos.php',{
           equipo_id:    moveId, tipo:'ubicacion', cantidad:0,
           fila_estado:  moveEstado,
           empleado_id:  document.getElementById('move-operario-ubic').value||null,
           ubicacion_id: nUbic,
+          almacen_destino_id: almDest,
+          cantidad_traslado:  cantTr,
         });
         cerrarModal('overlay-move'); await cargarTodo();
       } catch(e){mostrarError(`Error al cambiar ubicación: ${e.message}`);}
@@ -2489,7 +2561,7 @@
           const esValido = data.__meta || tablasEncontradas.length > 0;
 
           if (!esValido) {
-            prev.innerHTML='<span style="color:var(--danger)">❌ Fichero inválido: no contiene tablas reconocidas de Inventario Taller</span>';
+            prev.innerHTML='<span style="color:var(--danger)">❌ Fichero inválido: no contiene tablas reconocidas de Inventario2</span>';
             prev.style.display='block'; btn.disabled=true; return;
           }
 
@@ -2777,7 +2849,7 @@
   <!-- ══ FOOTER ══ -->
   <footer id="app-footer">
     <img src="img-ies.png" alt="IES Miguel de Molinos" />
-    <span>IES Miguel de Molinos · Inventario Taller</span>
+    <span>IES Miguel de Molinos · Inventario2</span>
   </footer>
 </body>
 </html>

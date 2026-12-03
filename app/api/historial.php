@@ -1,6 +1,6 @@
 <?php
 // =============================================================
-// INVENTARIO TALLER -- Historial general de movimientos
+// INVENTARIO2 -- Historial general de movimientos
 // GET  historial.php                    → JSON con filtros
 //        ?q=texto &categoria=nombre &notas=texto &tipo=suma|resta|ubicacion|separacion|eliminacion
 //        &solo_eliminados=1 &desde=YYYY-MM-DD &hasta=YYYY-MM-DD &limite=N

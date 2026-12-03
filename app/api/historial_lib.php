@@ -1,6 +1,6 @@
 <?php
 // =============================================================
-// INVENTARIO TALLER -- Historial permanente en fichero CSV
+// INVENTARIO2 -- Historial permanente en fichero CSV
 // Funciones compartidas por movimientos.php, equipos.php e
 // historial.php. Requiere que config.php ya esté cargado.
 //
@@ -113,8 +113,8 @@ function historialSqlBase(): string {
                emp.nombre AS empleado,
                c.nombre   AS cliente,
                p.nombre   AS proveedor,
-               CONCAT(uo.calle,'-',uo.lado,'-',uo.hueco,'-',uo.altura) AS ubicacion_origen,
-               CONCAT(u.calle,'-',u.lado,'-',u.hueco,'-',u.altura)     AS ubicacion_nueva
+               CONCAT(IF(uo.almacen_id <> m.almacen_id, CONCAT(ao.codigo,':'), ''), uo.calle,'-',uo.lado,'-',uo.hueco,'-',uo.altura) AS ubicacion_origen,
+               CONCAT(IF(u.almacen_id  <> m.almacen_id, CONCAT(an.codigo,':'), ''), u.calle,'-',u.lado,'-',u.hueco,'-',u.altura)     AS ubicacion_nueva
         FROM   movimientos m
         LEFT JOIN equipos     e   ON e.id   = m.equipo_id
         LEFT JOIN categorias  cat ON cat.id = e.categoria_id
@@ -124,6 +124,8 @@ function historialSqlBase(): string {
         LEFT JOIN ubicaciones uo  ON uo.id  = m.ubicacion_origen_id
         LEFT JOIN ubicaciones u   ON u.id   = m.ubicacion_id
         LEFT JOIN almacenes   al  ON al.id  = m.almacen_id
+        LEFT JOIN almacenes   ao  ON ao.id  = uo.almacen_id
+        LEFT JOIN almacenes   an  ON an.id  = u.almacen_id
     ";
 }
 

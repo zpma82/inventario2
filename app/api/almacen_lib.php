@@ -1,6 +1,6 @@
 <?php
 // =============================================================
-// INVENTARIO TALLER -- Varios almacenes (ZAZ, BCN)
+// INVENTARIO2 -- Varios almacenes (ZAZ, BCN)
 // Requiere que config.php ya esté cargado.
 //
 // · La sesión guarda el almacén en el que se identificó el usuario
@@ -8,7 +8,8 @@
 // · Cualquier rol salvo admin puede CONSULTAR otro almacén enviando
 //   la cabecera X-Almacen (o ?almacen=ID). Es solo lectura: toda
 //   escritura con un almacén distinto al de la sesión se rechaza.
-// · El admin trabaja siempre en su almacén de sesión.
+// · El admin puede LEER y ESCRIBIR en cualquier almacén: trabaja en el
+//   que indique X-Almacen (por defecto, el de su sesión).
 // =============================================================
 require_once __DIR__ . '/historial_lib.php';
 
@@ -28,8 +29,9 @@ function almacenSolicitado(): ?int {
 }
 
 // ¿Puede este usuario consultar almacenes distintos al de su sesión?
+// (Todos los roles. Solo el admin puede además ESCRIBIR en ellos.)
 function almacenPuedeVerOtros(array $ses): bool {
-    return ($ses['rol'] ?? '') !== 'admin';
+    return true;
 }
 
 function almacenExiste(PDO $pdo, int $id): bool {
@@ -49,9 +51,14 @@ function almacenLectura(PDO $pdo, array $ses): int {
     return $req;
 }
 
-// Almacén sobre el que se ESCRIBE: siempre el de la sesión
-function almacenEscritura(array $ses): int {
+// Almacén sobre el que se ESCRIBE: el de la sesión (el admin, el que indique)
+function almacenEscritura(array $ses, ?PDO $pdo = null): int {
     $req = almacenSolicitado();
+    if (($ses['rol'] ?? '') === 'admin') {
+        if ($req === null || $req === (int)$ses['almacen_id']) return (int)$ses['almacen_id'];
+        if ($pdo !== null && !almacenExiste($pdo, $req)) responder(['error' => 'Almacén no válido'], 400);
+        return $req;
+    }
     if ($req !== null && $req !== (int)$ses['almacen_id']) {
         responder(['error' => 'Estás consultando otro almacén: es de solo lectura'], 403);
     }

@@ -1,4 +1,4 @@
-# Inventario Taller
+# Inventario2
 
 Aplicación web para gestión de inventario de taller. Stack: PHP 8.2 + Apache + MySQL 8.0.  
 Dockerizada y compatible con **CasaOS Custom Install**.
@@ -133,3 +133,10 @@ docker compose down -v
 - Las actualizaciones (rápida y completa) **no tocan** esta carpeta, y tampoco `docker volume rm inventario2_app_data`. Incluye `/DATA/AppData/inventario2/historial/` en tus copias de seguridad.
 - Si el fichero no se escribe, el log lo indica (`sudo docker logs inventario2_app 2>&1 | grep historial`: *No se puede escribir en ...*). Casi siempre es un problema de permisos de la carpeta; se arregla con `sudo docker exec inventario2_app chown -R www-data:www-data /var/www/historial`. Un fallo del CSV **no impide** registrar movimientos: el historial de la base de datos se guarda igualmente.
 - El visor de archivos de CasaOS puede quedarse "pensando" al abrir un CSV. No es un error: descárgalo y ábrelo con Excel o LibreOffice (o `cat` desde la terminal).
+
+## Varios almacenes: administrador y traslados
+
+- El **administrador** puede cambiar de almacén con el desplegable de la cabecera y trabajar (leer y escribir) en cualquiera. El resto de roles trabajan en el almacén de su sesión y solo pueden consultar el otro (solo lectura).
+- En **Gestionar equipo → Cambiar ubicación** hay un desplegable *Almacén de destino*. Al elegir otro almacén se cargan sus ubicaciones y se trasladan las **unidades que indiques** (hasta el stock de esa línea: equipo + estado) a la ubicación elegida. Pueden hacerlo admin, técnico y usuario.
+- Si el producto (mismo nombre, categoría, subcategoría y nº de serie) ya existe en el destino, se suman las unidades; si no, se mueve o se copia el equipo. En el historial queda un movimiento en cada almacén (las ubicaciones del otro almacén aparecen con prefijo, p. ej. `BCN:2-Izq-3-B`).
+- No requiere migración SQL: basta con ejecutar `sudo bash update-casaos.sh`.

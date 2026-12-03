@@ -1,6 +1,6 @@
 <?php
 // =============================================================
-// INVENTARIO TALLER -- Backup y restauración de base de datos
+// INVENTARIO2 -- Backup y restauración de base de datos
 // NO incluir auth.php (ejecuta código en el include y responde
 // con la sesión antes de que este script pueda actuar).
 // =============================================================
@@ -122,7 +122,7 @@ if ($method === 'POST' && $accion === 'importar') {
 
     if (!$body || (empty($body['__meta']) && count($tablas_en_json) === 0)) {
         http_response_code(400);
-        echo json_encode(['error' => 'Fichero de backup inválido: no contiene tablas reconocidas de Inventario Taller']);
+        echo json_encode(['error' => 'Fichero de backup inválido: no contiene tablas reconocidas de Inventario2']);
         exit;
     }
 
